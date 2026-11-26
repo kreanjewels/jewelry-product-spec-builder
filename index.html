@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jewelry Product Specification Builder | KREAN JEWELS</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3ed;color:#272522;font:1rem system-ui,sans-serif}main{max-width:700px;margin:clamp(1rem,5vw,4rem) auto;padding:clamp(1rem,5vw,3rem);background:white;border:1px solid #ded8cd}h1{font:clamp(2rem,5vw,3rem) Georgia,serif;margin:.4rem 0}header p{letter-spacing:.15em;font-size:.8rem}p{line-height:1.6}label{display:block;margin:1rem 0;font-weight:600}input,textarea{display:block;width:100%;padding:.7rem;margin-top:.35rem;border:1px solid #877d71;border-radius:.3rem;font:inherit}button{padding:.7rem 1rem;color:white;background:#352b22;border:0;border-radius:.3rem;font:inherit;cursor:pointer}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:1rem;padding:1rem;background:#f6f3ed}
+</style></head><body><main><header><p>KREAN JEWELS</p><h1>Jewelry Product Specification Builder</h1></header><p>Create a paste-ready specification block from your approved product data.</p><form><label>Center shape<input name="shape" required value="Oval Cut"></label><label>Center weight (ct)<input name="center" type="number" min="0.001" step="any" required value="2.11"></label><label>Center measurements (mm)<input name="size" placeholder="10.00 x 8.50"></label><label>Total diamond weight (ct)<input name="total" type="number" min="0.001" step="any" required value="2.51"></label><label>Total diamond count<input name="count" type="number" min="1" step="1" required value="7"></label><label>Accent breakdown (optional, one group per line)<textarea name="accents" rows="3" placeholder="6 Round Diamonds — 2.00 mm | Approximately 0.40 CT TW"></textarea></label><label>Metal options<input name="metal" value="10K / 14K / 18K Solid Gold"></label><label>Metal weights (optional)<input name="metalWeights" placeholder="Approximately 2.60 Grams (18K) | 2.18 Grams (14K)"></label><button>Generate specifications</button></form><output aria-live="polite"></output></main>
+<script>
+const form = document.querySelector("form");
+const output = document.querySelector("output");
+function calculate(data) {
+const get = name => data.get(name).trim();
+const center = Number(get("center")), total = Number(get("total")), count = Number(get("count"));
+if (!get("shape") || !(center > 0 && total >= center) || !Number.isFinite(total) || !Number.isSafeInteger(count) || count < 1) throw Error("Check the shape, diamond count and weights. Total weight must be at least the center weight.");
+const accents = get("accents").split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+return [
+  "✦ Diamond Details ✦",
+  "◆ Center Stone Shape: " + get("shape"),
+  "◆ Center Diamond Weight: " + center.toFixed(2) + " Carats" + (get("size") ? " (" + get("size") + " mm)" : ""),
+  "◆ Total Diamond Count: " + count,
+  "◆ Total Diamond Weight: " + total.toFixed(2) + " CT TW",
+  ...(accents.length ? ["", "✦ Diamond Configuration ✦", "Accent Diamond Breakdown", ...accents.map(line => "◆ " + line)] : []),
+  ...(get("metal") || get("metalWeights") ? ["", "✦ Metal Details ✦", ...(get("metal") ? ["◆ Metal: " + get("metal")] : []), ...(get("metalWeights") ? ["◆ Metal Weight: " + get("metalWeights")] : [])] : [])
+].join("\n");
+}
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  try {
+    output.textContent = calculate(new FormData(form));
+  } catch (error) {
+    output.textContent = error.message;
+  }
+});
+</script></body></html>
